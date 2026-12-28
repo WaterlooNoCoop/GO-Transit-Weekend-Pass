@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#30294e">
   <meta name="author" content="Waterloo No Coop">
+  <meta name="ticket-api" content="/api/send-ticket">
   <title>GO Transit · Ticket Demo</title>
+  <script>
+    if (/[?&](ticket|from|to)=/.test(location.search)) document.documentElement.classList.add('deep-link');
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -15,7 +19,7 @@
       <div class="eyebrow">GO TRANSIT / INTERFACE DEMO</div>
       <div class="intro-icon" aria-hidden="true">↗</div>
       <h1 id="setup-title">Where are you headed?</h1>
-      <p class="intro">Choose your ticket and stations to preview your trip.</p>
+      <p class="intro">Choose your ticket, stations and email to receive your ticket.</p>
       <form id="route-form">
         <fieldset class="ticket-options">
           <legend>Ticket type</legend>
@@ -39,13 +43,16 @@
           <option value="Oshawa GO"></option>
           <option value="Niagara Falls GO"></option>
         </datalist>
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" maxlength="254" required autocomplete="email">
         <p id="form-error" class="form-error" role="alert"></p>
-        <button class="primary" type="submit">Preview ticket <span aria-hidden="true">→</span></button>
+        <button id="submit-ticket" class="primary" type="submit"><span id="submit-label">Send ticket</span> <span aria-hidden="true">→</span></button>
       </form>
       <p class="disclaimer">A visual demo only. This does not purchase a ticket and is not valid for travel.</p>
     </section>
 
     <section id="preview" class="preview" aria-label="Weekend pass demo" hidden>
+      <p id="sent-status" class="sent-status" role="status" hidden></p>
       <header class="route-header animated-purple">
         <div id="one-way-brand" class="one-way-brand" hidden>
           <svg viewBox="-4 -2 126 62" aria-label="GO" role="img"><path fill="currentColor" d="M26 1a28 28 0 0 0 0 56V1Zm6 0v25h26A28 28 0 0 0 32 1Zm0 31v25h26V32H32ZM64 26h55a28 28 0 0 0-55 0Zm0 6a28 28 0 0 0 55 0H64Z"/></svg>
@@ -70,7 +77,7 @@
           </div>
         </div>
         <div class="sample-details">
-          <p class="reference">Ticket Number: <strong>MZ67806986</strong></p>
+          <p class="reference">Ticket Number: <strong id="ticket-number">MZ67806986</strong></p>
           <div class="sample-panel" aria-label="Decorative stripe pattern labelled demo, not a ticket"><span id="ticket-status">ACTIVE</span></div>
           <div class="clocks">
             <div><h3 id="current-time-label">CURRENT DATE &amp; TIME:</h3><time id="current-time"></time></div>

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: waterloonocoop-go-pass
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: GMAIL_USER
+        value: waterloonocoop@gmail.com
+      - key: GMAIL_APP_PASSWORD
+        sync: false
