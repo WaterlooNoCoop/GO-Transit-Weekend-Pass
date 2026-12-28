@@ -66,7 +66,6 @@ function loadPreviewFromUrl() {
   if (!ticketNumber || !from || !to) return false;
   const started = Number(params.get('started'));
   const expires = Number(params.get('expires'));
-  byId('sent-status').hidden = true;
   applyPreview({
     type: params.get('type') === 'one-way' ? 'one-way' : 'weekend',
     from,
@@ -110,8 +109,6 @@ form.addEventListener('submit', async event => {
     if (!response.ok || !data.ok) {
       throw new Error(data.error || 'Could not send the email. Please try again.');
     }
-    byId('sent-status').textContent = `Ticket sent to ${email}`;
-    byId('sent-status').hidden = false;
     applyPreview({
       type,
       from,

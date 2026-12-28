@@ -60,7 +60,6 @@ test('station flow swaps, validates, emails and renders names safely', async () 
   assert.equal(get('setup').hidden, true);
   assert.equal(get('preview').hidden, false);
   assert.equal(get('ticket-number').textContent, 'MZ12345678');
-  assert.equal(get('sent-status').textContent, 'Ticket sent to rider@example.com');
   assert.equal(get('elapsed').textContent, '06:00:00');
   assert.match(get('remaining').textContent, /^(18:00:00)$/);
   assert.match(get('current-time').dateTime, /^\d{4}-\d{2}-\d{2}T/);
