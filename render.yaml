@@ -10,3 +10,7 @@ services:
         value: waterloonocoop@gmail.com
       - key: GMAIL_APP_PASSWORD
         sync: false
+      - key: APPS_SCRIPT_URL
+        sync: false
+      - key: APPS_SCRIPT_SECRET
+        sync: false

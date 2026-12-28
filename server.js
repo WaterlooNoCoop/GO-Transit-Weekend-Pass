@@ -200,6 +200,8 @@ export function createAppServer({
             ok: false,
             error: 'The email server rejected the login. Check GMAIL_APP_PASSWORD and try again.'
           });
+        } else if (error.code === 'EMAIL_PROVIDER_ERROR') {
+          sendJson(response, 502, { ok: false, error: error.message || 'Could not send the email.' });
         } else {
           sendJson(response, 502, { ok: false, error: 'Could not send the email. Please try again later.' });
         }

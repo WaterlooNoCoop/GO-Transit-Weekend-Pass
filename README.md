@@ -48,30 +48,49 @@ Gmail SMTP settings used: `smtp.gmail.com`, port `465`, SSL. They can be overrid
 
 ## Put it online so it works on a phone
 
-The email has to be sent by a running server, so deploy this project to a Node host (for example Render) instead of using GitHub Pages alone. The same server then serves the website and the email API, so nobody needs to launch anything locally.
+The email has to be sent by a running server, so deploy this project to a Node host such as Render. Render serves the website and the email API together, so nobody needs to launch anything locally.
 
-### Option A: use the Render URL on your phone (simplest)
+### Render blocks Gmail SMTP: send through a Google Apps Script web app
 
-1. Push this project to a GitHub repository.
-2. In Render, create a **New Web Service** from that repository (or use **New → Blueprint**, which reads `render.yaml`).
-   - Runtime: Node
-   - Build command: `npm ci`
-   - Start command: `npm start`
-   - Instance type: Free
-3. Add these environment variables in Render:
+Render drops outbound SMTP connections, so the server uses a small Google Apps Script web app to send mail over HTTPS as `waterloonocoop@gmail.com`. The SMTP path still works locally.
+
+1. While signed in as `waterloonocoop@gmail.com`, open https://script.google.com and create a **New project**.
+2. Replace its code with the contents of `apps-script.gs` from this repository.
+3. Optional: in that script, replace `REPLACE_WITH_YOUR_SECRET` with a random string.
+4. Click **Deploy → New deployment → Web app** and set:
+   - **Execute as:** Me
+   - **Who has access:** Anyone
+   Then click **Deploy** and authorize the script. Copy the Web app URL (it ends in `/exec`).
+5. In Render → your service → **Environment**, add:
+   - `APPS_SCRIPT_URL` = the Web app URL from step 4
+   - `APPS_SCRIPT_SECRET` = the same secret string, if you set one in step 3
    - `GMAIL_USER` = `waterloonocoop@gmail.com`
-   - `GMAIL_APP_PASSWORD` = your 16-character Gmail app password
-4. Deploy, then open the Render URL (for example `https://your-service.onrender.com`) on your phone. Enter the trip and email, and the **View** button in the email opens that same page directly on the ticket.
+   - `GMAIL_APP_PASSWORD` = only needed for local SMTP; it can be removed on Render
+   Save the changes so Render redeploys.
+6. Open the Render URL (for example `https://waterloonocoop-go-pass.onrender.com`) on your phone. Enter the trip and email, and the **View** button in the email opens that same page directly on the ticket.
 
-The free Render service sleeps after inactivity, so the first visit can take 30–60 seconds to wake up.
+The free Render service sleeps after inactivity, so the first visit can take 30–60 seconds to wake up. Google Apps Script has a daily Gmail sending quota, and the server also has a small per-visitor rate limit.
 
-### Option B: keep the GitHub Pages URL
+### Using the GitHub Pages frontend instead
 
-1. Deploy the backend to Render as above, and set:
+1. Deploy the backend to Render and set:
+   - `APPS_SCRIPT_URL` (and optional `APPS_SCRIPT_SECRET`)
    - `CORS_ORIGIN` = `https://waterloonocoop.github.io`
    - `PUBLIC_BASE_URL` = `https://waterloonocoop.github.io/GO-Transit-Weekend-Pass/`
 2. In `index.html`, change the `ticket-api` meta tag to your Render endpoint:
-   `<meta name="ticket-api" content="https://your-service.onrender.com/api/send-ticket">`
+   `<meta name="ticket-api" content="https://waterloonocoop-go-pass.onrender.com/api/send-ticket">`
 3. Push the updated files to GitHub so GitHub Pages gets the new frontend. Then open `https://waterloonocoop.github.io/GO-Transit-Weekend-Pass/` on your phone.
 
-Gmail limits how many messages can be sent per day through a personal account (roughly 500), and the server also has a small per-visitor rate limit.
+### Optional server settings
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Server port (the host usually sets this automatically; default `3000`). |
+| `HOST` | Interface to bind (default `0.0.0.0`). |
+| `PUBLIC_BASE_URL` | URL the email's **View** button opens. Defaults to the server's own URL. |
+| `CORS_ORIGIN` | Only needed if the page is hosted separately from the email API. |
+| `APPS_SCRIPT_URL` | Google Apps Script Web app URL used to send email over HTTPS. |
+| `APPS_SCRIPT_SECRET` | Optional shared secret checked by `apps-script.gs`. |
+| `GMAIL_USER` | Gmail account used for local SMTP sending (default `waterloonocoop@gmail.com`). |
+| `GMAIL_APP_PASSWORD` | Gmail app password, needed only when not using `APPS_SCRIPT_URL`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | Override the local SMTP settings (`smtp.gmail.com`, `465`, SSL by default). |
